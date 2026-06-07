@@ -1,0 +1,23 @@
+<div class="app-wrapper">
+  <nav class="navbar" *ngIf="isAuthenticated$ | async">
+    <div class="navbar-content">
+      <a href="/users" class="navbar-brand">
+        <span class="logo">📊 NestAngularCrud</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="/users">Users</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li><a [href]="docsUrl" target="_blank">API Docs</a></li>
+        <li><button (click)="onLogout()" class="btn-logout">Logout</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 NestAngularCrud. Production-ready CRUD application.</p>
+  </footer>
+</div>

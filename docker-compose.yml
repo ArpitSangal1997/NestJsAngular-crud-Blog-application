@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: nestangularcrud-mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root123
+      MONGO_INITDB_DATABASE: nestangularcrud
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - nestangularcrud-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: nestangularcrud-backend
+    environment:
+      NODE_ENV: production
+      APP_PORT: 3000
+      MONGODB_URI: mongodb://root:root123@mongodb:27017/nestangularcrud?authSource=admin
+      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      CORS_ORIGIN: http://localhost:4200
+      LOG_LEVEL: info
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongodb
+    networks:
+      - nestangularcrud-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: nestangularcrud-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - nestangularcrud-network
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+
+networks:
+  nestangularcrud-network:
+    driver: bridge

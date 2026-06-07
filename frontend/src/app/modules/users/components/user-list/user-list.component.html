@@ -1,0 +1,61 @@
+<div class="users-container">
+  <div class="header">
+    <h1>Users Management</h1>
+    <button class="btn btn-primary" (click)="onCreateNew()">
+      Add New User
+    </button>
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="loading" *ngIf="isLoading">
+    Loading...
+  </div>
+
+  <div class="table-responsive" *ngIf="!isLoading">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>First Name</th>
+          <th>Last Name</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users" [class.inactive]="!user.isActive">
+          <td>{{ user.email }}</td>
+          <td>{{ user.firstName }}</td>
+          <td>{{ user.lastName }}</td>
+          <td>{{ user.phone || '-' }}</td>
+          <td>
+            <span class="badge" [class.active]="user.isActive" [class.inactive]="!user.isActive">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-edit" (click)="onEdit(user)">Edit</button>
+            <button class="btn btn-sm btn-delete" (click)="onDelete(user)">Delete</button>
+          </td>
+        </tr>
+        <tr *ngIf="users.length === 0">
+          <td colspan="6" class="no-data">No users found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <button class="btn btn-secondary" (click)="onPreviousPage()" [disabled]="skip === 0">
+      Previous
+    </button>
+    <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+    <button class="btn btn-secondary" (click)="onNextPage()" [disabled]="skip + limit >= total">
+      Next
+    </button>
+  </div>
+</div>

@@ -1,0 +1,31 @@
+<div class="post-detail" *ngIf="post">
+  <h2>{{ post.title }}</h2>
+  <div class="meta">By {{ post.author }} — {{ post.createdAt | date:'short' }}</div>
+  <div class="content">{{ post.content }}</div>
+
+  <div class="actions">
+    <button (click)="like()">Like ({{ post.likes?.length || 0 }})</button>
+    <button (click)="unlike()">Unlike</button>
+    <button (click)="edit()">Edit</button>
+    <button (click)="delete()">Delete</button>
+  </div>
+
+  <section class="comments">
+    <h3>Comments</h3>
+    <ul>
+      <li *ngFor="let c of post.comments">
+        <div class="comment-meta">{{ c.author }} — {{ c.createdAt | date:'short' }}</div>
+        <p>{{ c.content }}</p>
+      </li>
+    </ul>
+
+    <form [formGroup]="commentForm" (ngSubmit)="submitComment()">
+      <label>Add comment</label>
+      <textarea formControlName="content"></textarea>
+      <button type="submit">Comment</button>
+    </form>
+  </section>
+</div>
+
+<div *ngIf="isLoading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>

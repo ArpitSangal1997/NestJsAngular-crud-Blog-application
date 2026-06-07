@@ -1,0 +1,16 @@
+<div class="post-form">
+  <h2>New Post</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>Title</label>
+    <input formControlName="title" />
+
+    <label>Content</label>
+    <textarea formControlName="content" rows="8"></textarea>
+
+    <div class="actions">
+      <button type="submit" [disabled]="isSubmitting">Create</button>
+    </div>
+
+    <div *ngIf="error" class="error">{{ error }}</div>
+  </form>
+</div>

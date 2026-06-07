@@ -1,0 +1,6 @@
+.post-detail { padding:1rem; max-width:800px; }
+.meta { color:#666; font-size:0.9rem; }
+.content { margin:1rem 0; }
+.comments { margin-top:1.5rem; }
+.comment-meta { color:#555; font-size:0.85rem; }
+.error { color:crimson; }

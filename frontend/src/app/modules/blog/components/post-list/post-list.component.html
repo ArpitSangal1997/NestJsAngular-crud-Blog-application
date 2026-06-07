@@ -1,0 +1,17 @@
+<div class="posts">
+  <div class="toolbar">
+    <h2>Blog Posts</h2>
+    <button (click)="createNew()">New Post</button>
+  </div>
+
+  <div *ngIf="isLoading">Loading...</div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <ul class="post-list">
+    <li *ngFor="let p of posts" (click)="openPost(p)">
+      <h3>{{ p.title }}</h3>
+      <p>{{ p.content | slice:0:200 }}{{ p.content.length > 200 ? '...' : '' }}</p>
+      <div class="meta">By {{ p.author }} — {{ p.createdAt | date:'short' }}</div>
+    </li>
+  </ul>
+</div>
