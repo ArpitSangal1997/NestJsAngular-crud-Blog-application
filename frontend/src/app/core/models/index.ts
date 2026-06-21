@@ -56,6 +56,8 @@ export interface LoginCredentials {
 
 export interface Comment {
   author: string;
+  authorId?: string;
+  authorName?: string;
   content: string;
   createdAt?: Date;
 }
@@ -65,6 +67,8 @@ export interface Post {
   title: string;
   content: string;
   author: string;
+  authorId?: string;
+  authorName?: string;
   likes?: string[];
   comments?: Comment[];
   createdAt?: Date;

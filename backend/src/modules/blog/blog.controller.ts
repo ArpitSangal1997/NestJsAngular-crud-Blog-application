@@ -13,6 +13,7 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { BlogService } from './blog.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
@@ -76,7 +77,7 @@ export class BlogController {
   @ApiOperation({ summary: 'Update a post' })
   async update(
     @Param('id') id: string,
-    @Body() updateData: Partial<any>,
+    @Body() updateData: UpdatePostDto,
     @CurrentUser() user: any,
   ) {
     const userId = user?.id ?? user?._id ?? user?.sub ?? '';

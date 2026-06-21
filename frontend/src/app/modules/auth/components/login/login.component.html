@@ -1,48 +1,88 @@
-<div class="login-container">
-  <div class="login-card">
-    <h1>Login</h1>
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-      <div class="form-group">
-        <label for="email">Email:</label>
-        <input
-          type="email"
-          id="email"
-          formControlName="email"
-          class="form-control"
-          [class.is-invalid]="email?.invalid && email?.touched"
-        />
-        <div class="invalid-feedback" *ngIf="email?.invalid && email?.touched">
-          <span *ngIf="email?.errors?.['required']">Email is required</span>
-          <span *ngIf="email?.errors?.['email']">Invalid email format</span>
+<div class="auth-page">
+  <aside class="auth-brand">
+    <div class="auth-brand-content">
+      <div class="auth-brand-badge">✨ Welcome back</div>
+      <h1>Share your stories with the world</h1>
+      <p>Sign in to write posts, join conversations, and connect with readers on our community blog.</p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <span class="auth-feature-icon">✍️</span>
+          <span>Write and publish blog posts</span>
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-icon">💬</span>
+          <span>Comment and engage with readers</span>
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-icon">❤️</span>
+          <span>Like posts you enjoy</span>
         </div>
       </div>
+    </div>
+  </aside>
 
-      <div class="form-group">
-        <label for="password">Password:</label>
-        <input
-          type="password"
-          id="password"
-          formControlName="password"
-          class="form-control"
-          [class.is-invalid]="password?.invalid && password?.touched"
-        />
-        <div class="invalid-feedback" *ngIf="password?.invalid && password?.touched">
-          <span *ngIf="password?.errors?.['required']">Password is required</span>
-          <span *ngIf="password?.errors?.['minlength']">Password must be at least 6 characters</span>
+  <main class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <h2>Sign in</h2>
+        <p>Enter your credentials to access your account</p>
+      </div>
+
+      <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <span class="input-icon">📧</span>
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              class="form-control"
+              placeholder="you@example.com"
+              [class.is-invalid]="email?.invalid && email?.touched"
+            />
+          </div>
+          <div class="invalid-feedback" *ngIf="email?.invalid && email?.touched">
+            <span *ngIf="email?.errors?.['required']">Email is required</span>
+            <span *ngIf="email?.errors?.['email']">Please enter a valid email</span>
+          </div>
         </div>
-      </div>
 
-      <div class="error-message" *ngIf="errorMessage">
-        {{ errorMessage }}
-      </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              class="form-control"
+              placeholder="••••••••"
+              [class.is-invalid]="password?.invalid && password?.touched"
+            />
+            <button type="button" class="password-toggle" (click)="showPassword = !showPassword">
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          <div class="invalid-feedback" *ngIf="password?.invalid && password?.touched">
+            <span *ngIf="password?.errors?.['required']">Password is required</span>
+            <span *ngIf="password?.errors?.['minlength']">At least 6 characters required</span>
+          </div>
+        </div>
 
-      <button
-        type="submit"
-        class="btn btn-primary"
-        [disabled]="loginForm.invalid || isLoading"
-      >
-        {{ isLoading ? 'Loading...' : 'Login' }}
-      </button>
-    </form>
-  </div>
+        <div class="auth-error" *ngIf="errorMessage">
+          <span>⚠️</span> {{ errorMessage }}
+        </div>
+
+        <button type="submit" class="auth-submit" [disabled]="loginForm.invalid || isLoading">
+          <span class="spinner" *ngIf="isLoading"></span>
+          {{ isLoading ? 'Signing in...' : 'Sign in' }}
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Don't have an account? <a routerLink="/auth/register">Create one free</a>
+      </p>
+    </div>
+  </main>
 </div>

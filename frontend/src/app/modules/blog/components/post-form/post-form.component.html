@@ -1,16 +1,32 @@
-<div class="post-form">
-  <h2>New Post</h2>
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <label>Title</label>
-    <input formControlName="title" />
-
-    <label>Content</label>
-    <textarea formControlName="content" rows="8"></textarea>
-
-    <div class="actions">
-      <button type="submit" [disabled]="isSubmitting">Create</button>
+<div class="blog-page">
+  <div class="form-page-header">
+    <div class="form-page-header-inner">
+      <a routerLink="/blog" class="back-link">← Back to blog</a>
+      <h1>{{ isEditing ? 'Edit your post' : 'Write a new post' }}</h1>
+      <p>{{ isEditing ? 'Update your story and save changes.' : 'Share your ideas with the community.' }}</p>
     </div>
+  </div>
 
-    <div *ngIf="error" class="error">{{ error }}</div>
-  </form>
+  <div class="form-page-body">
+    <form class="editor-card" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input id="title" formControlName="title" class="title-input" placeholder="An interesting title..." />
+      </div>
+
+      <div class="form-group">
+        <label for="content">Content</label>
+        <textarea id="content" formControlName="content" rows="14" placeholder="Tell your story..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="isSubmitting || form.invalid">
+          {{ isSubmitting ? 'Saving...' : (isEditing ? '💾 Save changes' : '🚀 Publish post') }}
+        </button>
+        <button type="button" class="btn-ghost" (click)="router.navigate(['/blog'])">Cancel</button>
+      </div>
+
+      <div *ngIf="error" class="alert-error">{{ error }}</div>
+    </form>
+  </div>
 </div>

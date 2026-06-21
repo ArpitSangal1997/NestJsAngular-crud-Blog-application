@@ -17,8 +17,19 @@ async function bootstrap() {
   const port = configService.get<number>('app.port');
   const corsOrigin = configService.get<string>('cors.origin');
 
-  // Security
-  app.use(helmet());
+  // Security (relaxed CSP for Swagger UI)
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+          imgSrc: ["'self'", 'data:', 'https:'],
+        },
+      },
+    }),
+  );
   app.enableCors({
     origin: corsOrigin,
     credentials: true,
@@ -48,15 +59,28 @@ async function bootstrap() {
     .addBearerAuth()
     .addTag('Users', 'User management endpoints')
     .addTag('Authentication', 'Authentication endpoints')
+    .addTag('Blog', 'Blog posts, comments, and likes')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
-  await app.listen(port, () => {
-    console.log(`🚀 Server is running on http://localhost:${port}`);
-    console.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
-  });
+  async function startServer(portNumber: number, remainingRetries = 10): Promise<void> {
+    try {
+      await app.listen(portNumber);
+      console.log(`🚀 Server is running on http://localhost:${portNumber}`);
+      console.log(`📚 API Documentation: http://localhost:${portNumber}/api/docs`);
+    } catch (error: any) {
+      if (error?.code === 'EADDRINUSE' && remainingRetries > 0) {
+        const nextPort = portNumber + 1;
+        console.warn(`Port ${portNumber} is already in use. Trying port ${nextPort}...`);
+        return startServer(nextPort, remainingRetries - 1);
+      }
+      throw error;
+    }
+  }
+
+  await startServer(port);
 }
 
 bootstrap();

@@ -8,8 +8,8 @@ import { AuthGuard } from '@app/core/guards/auth.guard';
 const routes: Routes = [
   { path: '', component: PostListComponent },
   { path: 'new', component: PostFormComponent, canActivate: [AuthGuard] },
-  { path: ':id', component: PostDetailComponent },
   { path: ':id/edit', component: PostFormComponent, canActivate: [AuthGuard] },
+  { path: ':id', component: PostDetailComponent },
 ];
 
 @NgModule({

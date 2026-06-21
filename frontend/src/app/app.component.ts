@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '@app/core/services/auth.service';
 import { environment } from '@environments/environment';
@@ -8,9 +8,9 @@ import { environment } from '@environments/environment';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   isAuthenticated$ = this.authService.isAuthenticated$;
-  docsUrl: string = '';
+  docsUrl = '';
 
   constructor(
     private authService: AuthService,
@@ -18,12 +18,14 @@ export class AppComponent {
   ) {}
 
   ngOnInit(): void {
-    try {
-      // derive backend origin from configured apiUrl
-      const origin = new URL(environment.apiUrl).origin;
-      this.docsUrl = `${origin}/api/docs`;
-    } catch (err) {
-      this.docsUrl = '/api/docs';
+    const apiBase = environment.apiUrl.replace(/\/api\/v1\/?$/, '');
+    this.docsUrl = `${apiBase}/api/docs`;
+  }
+
+  openDocs(event: Event): void {
+    event.preventDefault();
+    if (this.docsUrl) {
+      window.open(this.docsUrl, '_blank', 'noopener,noreferrer');
     }
   }
 

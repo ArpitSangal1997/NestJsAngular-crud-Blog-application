@@ -1,31 +1,79 @@
-<div class="post-detail" *ngIf="post">
-  <h2>{{ post.title }}</h2>
-  <div class="meta">By {{ post.author }} — {{ post.createdAt | date:'short' }}</div>
-  <div class="content">{{ post.content }}</div>
-
-  <div class="actions">
-    <button (click)="like()">Like ({{ post.likes?.length || 0 }})</button>
-    <button (click)="unlike()">Unlike</button>
-    <button (click)="edit()">Edit</button>
-    <button (click)="delete()">Delete</button>
+<div class="blog-page" *ngIf="post">
+  <div class="article-header">
+    <div class="article-header-inner">
+      <a routerLink="/blog" class="back-link">← Back to blog</a>
+      <h1 class="article-title">{{ post.title }}</h1>
+      <div class="article-meta-bar">
+        <div class="post-author">
+          <div class="avatar avatar-lg">{{ getInitials(post.authorName) }}</div>
+          <div>
+            <div class="author-name">{{ post.authorName || 'Unknown' }}</div>
+            <div class="author-meta">{{ post.createdAt | date:'longDate' }} · {{ getReadTime(post.content) }} min read</div>
+          </div>
+        </div>
+        <div class="post-stats">
+          <span class="stat-chip">❤️ {{ post.likes?.length || 0 }} likes</span>
+          <span class="stat-chip">💬 {{ post.comments?.length || 0 }} comments</span>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <section class="comments">
-    <h3>Comments</h3>
-    <ul>
-      <li *ngFor="let c of post.comments">
-        <div class="comment-meta">{{ c.author }} — {{ c.createdAt | date:'short' }}</div>
-        <p>{{ c.content }}</p>
-      </li>
-    </ul>
+  <article class="article-body">
+    <div class="article-content">{{ post.content }}</div>
 
-    <form [formGroup]="commentForm" (ngSubmit)="submitComment()">
-      <label>Add comment</label>
-      <textarea formControlName="content"></textarea>
-      <button type="submit">Comment</button>
-    </form>
-  </section>
+    <div class="article-actions">
+      <button class="btn-like" [class.liked]="isAuthenticated" (click)="like()">
+        ❤️ Like · {{ post.likes?.length || 0 }}
+      </button>
+      <button *ngIf="isAuthenticated" class="btn-ghost" (click)="edit()">✏️ Edit</button>
+      <button *ngIf="isAuthenticated" class="btn-danger" (click)="delete()">🗑️ Delete</button>
+    </div>
+
+    <section class="comments-section">
+      <h3 class="comments-heading">Discussion <span class="count">({{ post.comments?.length || 0 }})</span></h3>
+
+      <div *ngIf="!isAuthenticated" class="auth-prompt-card">
+        <div class="auth-prompt-icon">💬</div>
+        <div>
+          <strong>Join the conversation</strong>
+          <p><a routerLink="/auth/login" [queryParams]="{ returnUrl: '/blog/' + post._id }">Sign in</a> or <a routerLink="/auth/register">create an account</a> to comment and like posts.</p>
+        </div>
+      </div>
+
+      <ul class="comment-list" *ngIf="post.comments?.length">
+        <li class="comment-item" *ngFor="let c of post.comments">
+          <div class="avatar">{{ getInitials(c.authorName) }}</div>
+          <div class="comment-body">
+            <div class="comment-header">
+              <span class="comment-author">{{ c.authorName || 'Unknown' }}</span>
+              <span class="comment-date">{{ c.createdAt | date:'medium' }}</span>
+            </div>
+            <p class="comment-text">{{ c.content }}</p>
+          </div>
+        </li>
+      </ul>
+
+      <p *ngIf="!post.comments?.length" class="no-comments">No comments yet — start the discussion below.</p>
+
+      <form *ngIf="isAuthenticated" class="comment-form" [formGroup]="commentForm" (ngSubmit)="submitComment()">
+        <label>Your comment</label>
+        <textarea formControlName="content" rows="4" placeholder="What are your thoughts?"></textarea>
+        <button type="submit" class="btn-primary" [disabled]="commentForm.invalid">Post comment</button>
+      </form>
+    </section>
+  </article>
 </div>
 
-<div *ngIf="isLoading">Loading...</div>
-<div *ngIf="error" class="error">{{ error }}</div>
+<div class="blog-container" *ngIf="isLoading">
+  <div class="skeleton-card" style="max-width:720px;margin:2rem auto;">
+    <div class="skeleton-line title"></div>
+    <div class="skeleton-line"></div>
+    <div class="skeleton-line"></div>
+    <div class="skeleton-line short"></div>
+  </div>
+</div>
+
+<div class="blog-container" *ngIf="error">
+  <div class="alert-error">{{ error }}</div>
+</div>
