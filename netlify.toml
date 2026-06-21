@@ -1,0 +1,13 @@
+[build]
+  base = "frontend"
+  command = "node ../scripts/set-api-url.js && npm install && npm run build:prod"
+  publish = "dist/nestangularcrud-frontend"
+
+[build.environment]
+  NODE_VERSION = "18"
+
+# SPA fallback — all routes serve index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,17 +1,69 @@
-<div class="posts">
-  <div class="toolbar">
-    <h2>Blog Posts</h2>
-    <button (click)="createNew()">New Post</button>
+<div class="blog-page">
+  <section class="blog-hero">
+    <div class="blog-hero-content">
+      <span class="blog-hero-label">Community Blog</span>
+      <h1>Ideas worth sharing</h1>
+      <p>Discover stories, tutorials, and thoughts from writers in our community. Read, react, and join the conversation.</p>
+      <button class="btn-primary" (click)="createNew()">✍️ Write a post</button>
+    </div>
+  </section>
+
+  <div class="blog-container">
+    <div class="blog-section-header">
+      <h2>Latest posts</h2>
+      <span class="stat-chip" *ngIf="total">📚 {{ total }} {{ total === 1 ? 'post' : 'posts' }}</span>
+    </div>
+
+    <div *ngIf="error" class="alert-error">{{ error }}</div>
+
+    <div class="loading-grid" *ngIf="isLoading">
+      <div class="skeleton-card" *ngFor="let i of [1,2,3]">
+        <div class="skeleton-line title"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+      </div>
+    </div>
+
+    <ul class="post-grid" *ngIf="!isLoading && posts.length">
+      <li
+        class="post-card"
+        *ngFor="let p of posts; let i = index"
+        (click)="openPost(p)"
+        [style.animation-delay]="i * 0.08 + 's'"
+      >
+        <div class="post-card-accent"></div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">{{ p.title }}</h3>
+          <p class="post-card-excerpt">{{ p.content }}</p>
+          <div class="post-card-footer">
+            <div class="post-author">
+              <div class="avatar">{{ getInitials(p.authorName) }}</div>
+              <div>
+                <div class="author-name">{{ p.authorName || 'Unknown' }}</div>
+                <div class="author-meta">{{ p.createdAt | date:'MMM d, y' }} · {{ getReadTime(p.content) }} min read</div>
+              </div>
+            </div>
+            <div class="post-stats">
+              <span class="stat-chip">❤️ {{ p.likes?.length || 0 }}</span>
+              <span class="stat-chip">💬 {{ p.comments?.length || 0 }}</span>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <div *ngIf="!isLoading && !posts.length && !error" class="empty-state">
+      <div class="empty-state-icon">📭</div>
+      <h3>No posts yet</h3>
+      <p>Be the first to share something with the community!</p>
+      <button class="btn-primary" (click)="createNew()">Write the first post</button>
+    </div>
+
+    <div class="pagination-bar" *ngIf="total > limit">
+      <button (click)="prevPage()" [disabled]="skip === 0">← Previous</button>
+      <span class="pagination-info">{{ skip + 1 }}–{{ skip + posts.length }} of {{ total }}</span>
+      <button (click)="nextPage()" [disabled]="skip + limit >= total">Next →</button>
+    </div>
   </div>
-
-  <div *ngIf="isLoading">Loading...</div>
-  <div *ngIf="error" class="error">{{ error }}</div>
-
-  <ul class="post-list">
-    <li *ngFor="let p of posts" (click)="openPost(p)">
-      <h3>{{ p.title }}</h3>
-      <p>{{ p.content | slice:0:200 }}{{ p.content.length > 200 ? '...' : '' }}</p>
-      <div class="meta">By {{ p.author }} — {{ p.createdAt | date:'short' }}</div>
-    </li>
-  </ul>
 </div>

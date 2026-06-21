@@ -12,6 +12,7 @@ export class LoginComponent implements OnInit {
   loginForm!: FormGroup;
   isLoading = false;
   errorMessage = '';
+  showPassword = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -42,9 +43,10 @@ export class LoginComponent implements OnInit {
 
     this.authService.login(this.loginForm.value).subscribe({
       next: (response) => {
+        this.isLoading = false;
         this.authService.setToken(response.access_token);
-        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/users';
-        this.router.navigate([returnUrl]);
+        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/blog';
+        this.router.navigateByUrl(returnUrl);
       },
       error: (error) => {
         this.isLoading = false;

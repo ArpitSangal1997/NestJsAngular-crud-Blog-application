@@ -1,0 +1,83 @@
+<div class="auth-page">
+  <aside class="auth-brand">
+    <div class="auth-brand-content">
+      <div class="auth-brand-badge">🚀 Join the community</div>
+      <h1>Start your writing journey today</h1>
+      <p>Create a free account and become part of a growing community of writers and readers.</p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <span class="auth-feature-icon">📝</span>
+          <span>Publish unlimited blog posts</span>
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-icon">🌍</span>
+          <span>Reach readers worldwide</span>
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-icon">⚡</span>
+          <span>Get started in under a minute</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <h2>Create account</h2>
+        <p>Fill in your details to get started</p>
+      </div>
+
+      <form class="auth-form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First name</label>
+            <input id="firstName" formControlName="firstName" class="form-control no-icon" placeholder="Jane" />
+          </div>
+          <div class="form-group">
+            <label for="lastName">Last name</label>
+            <input id="lastName" formControlName="lastName" class="form-control no-icon" placeholder="Doe" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <span class="input-icon">📧</span>
+            <input type="email" id="email" formControlName="email" class="form-control" placeholder="you@example.com" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              class="form-control"
+              placeholder="Min. 6 characters"
+            />
+            <button type="button" class="password-toggle" (click)="showPassword = !showPassword">
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-error" *ngIf="errorMessage">
+          <span>⚠️</span> {{ errorMessage }}
+        </div>
+
+        <button type="submit" class="auth-submit" [disabled]="registerForm.invalid || isLoading">
+          <span class="spinner" *ngIf="isLoading"></span>
+          {{ isLoading ? 'Creating account...' : 'Create account' }}
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Already have an account? <a routerLink="/auth/login">Sign in</a>
+      </p>
+    </div>
+  </main>
+</div>

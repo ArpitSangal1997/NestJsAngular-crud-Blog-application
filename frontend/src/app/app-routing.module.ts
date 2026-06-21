@@ -18,7 +18,7 @@ const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: '/users',
+    redirectTo: '/blog',
     pathMatch: 'full'
   }
 ];

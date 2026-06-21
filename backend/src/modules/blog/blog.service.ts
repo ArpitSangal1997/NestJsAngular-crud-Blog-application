@@ -1,19 +1,69 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Post, PostDocument } from './entities/post.entity';
+import { User, UserDocument } from '../users/entities/user.entity';
 import { CreatePostDto } from './dto/create-post.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
 
 @Injectable()
 export class BlogService {
   private readonly logger = new Logger(BlogService.name);
 
-  constructor(@InjectModel(Post.name) private postModel: Model<PostDocument>) {}
+  constructor(
+    @InjectModel(Post.name) private postModel: Model<PostDocument>,
+    @InjectModel(User.name) private userModel: Model<UserDocument>,
+  ) {}
+
+  private async enrichPosts(posts: any[]): Promise<any[]> {
+    const authorIds = new Set<string>();
+    for (const post of posts) {
+      if (post.author) {
+        authorIds.add(String(post.author._id ?? post.author));
+      }
+      for (const comment of post.comments ?? []) {
+        if (comment.author) {
+          authorIds.add(String(comment.author));
+        }
+      }
+    }
+
+    const users = await this.userModel
+      .find({ _id: { $in: [...authorIds] } })
+      .select('firstName lastName email')
+      .lean();
+
+    const userMap = new Map(users.map((u) => [String(u._id), u]));
+
+    return posts.map((post) => this.enrichPostWithUsers(post, userMap));
+  }
+
+  private enrichPostWithUsers(post: any, userMap: Map<string, any>): any {
+    const authorUser = userMap.get(String(post.author?._id ?? post.author));
+    return {
+      ...post,
+      authorId: String(post.author?._id ?? post.author),
+      authorName: authorUser
+        ? `${authorUser.firstName} ${authorUser.lastName}`.trim()
+        : 'Unknown',
+      comments: (post.comments ?? []).map((comment: any) => {
+        const commentUser = userMap.get(String(comment.author));
+        return {
+          ...comment,
+          authorId: String(comment.author),
+          authorName: commentUser
+            ? `${commentUser.firstName} ${commentUser.lastName}`.trim()
+            : 'Unknown',
+        };
+      }),
+    };
+  }
 
   async create(createPostDto: CreatePostDto, authorId: string) {
     const created = await this.postModel.create({ ...createPostDto, author: authorId });
-    return created;
+    const [enriched] = await this.enrichPosts([created.toObject()]);
+    return enriched;
   }
 
   async findAll(skip = 0, limit = 10) {
@@ -25,8 +75,9 @@ export class BlogService {
       .lean();
 
     const total = await this.postModel.countDocuments();
+    const data = await this.enrichPosts(posts);
 
-    return { data: posts, pagination: { total, skip, limit } };
+    return { data, pagination: { total, skip, limit } };
   }
 
   async findOne(id: string) {
@@ -34,16 +85,17 @@ export class BlogService {
     if (!post) {
       throw new NotFoundException('Post not found');
     }
-    return post;
+    const [enriched] = await this.enrichPosts([post]);
+    return enriched;
   }
 
   async addComment(postId: string, dto: CreateCommentDto, authorId: string) {
     const post = await this.postModel.findById(postId);
     if (!post) throw new NotFoundException('Post not found');
 
-    post.comments.push({ author: authorId, content: dto.content });
+    post.comments.push({ author: authorId, content: dto.content } as any);
     await post.save();
-    return post;
+    return this.findOne(postId);
   }
 
   async like(postId: string, userId: string) {
@@ -66,17 +118,17 @@ export class BlogService {
     return { likes: post.likes.length };
   }
 
-  async update(postId: string, updateData: Partial<Post>, userId: string) {
+  async update(postId: string, updateData: UpdatePostDto, userId: string) {
     const post = await this.postModel.findById(postId);
     if (!post) throw new NotFoundException('Post not found');
 
     if (post.author.toString() !== userId.toString()) {
-      throw new NotFoundException('Post not found or access denied');
+      throw new ForbiddenException('You can only edit your own posts');
     }
 
     Object.assign(post, updateData, { updatedAt: new Date() });
     await post.save();
-    return post;
+    return this.findOne(postId);
   }
 
   async remove(postId: string, userId: string) {
@@ -84,7 +136,7 @@ export class BlogService {
     if (!post) throw new NotFoundException('Post not found');
 
     if (post.author.toString() !== userId.toString()) {
-      throw new NotFoundException('Post not found or access denied');
+      throw new ForbiddenException('You can only delete your own posts');
     }
 
     await this.postModel.findByIdAndDelete(postId);
